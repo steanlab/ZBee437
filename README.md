@@ -9,6 +9,8 @@
 
 ---
 
+<img src="docs/images/zbee_437.jpg" alt="Hanshow Nebular Pro 4.37&quot; tag running ZBee437 Zigbee 3.0 firmware" width="100%">
+
 ## Hardware Summary
 
 | Subsystem | Specification |
