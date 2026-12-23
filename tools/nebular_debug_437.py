@@ -117,9 +117,16 @@ def load_tools(cache):
                 raise PermissionError("Chip erase is forbidden on 437Q-N!")
             if cmd[0] in (0x02, 0x20, 0x52, 0xD8) and len(cmd) >= 4:
                 addr = int.from_bytes(cmd[1:4], "big")
-                end = addr + max(0, len(cmd) - 4) if cmd[0] == 0x02 else addr + 1
+                if cmd[0] == 0x02:
+                    end = addr + max(0, len(cmd) - 4)
+                elif cmd[0] == 0x20:
+                    end = (addr & ~0xFFF) + 0x1000
+                elif cmd[0] == 0x52:
+                    end = (addr & ~0x7FFF) + 0x8000
+                else:
+                    end = (addr & ~0xFFFF) + 0x10000
                 if addr >= factory_start or end > factory_start:
-                    raise PermissionError(f"REFUSED write/erase at 0x{addr:06X} (>= 0x{factory_start:06X})!")
+                    raise PermissionError(f"REFUSED write/erase at 0x{addr:06X}..0x{end:06X} (>= 0x{factory_start:06X})!")
         return orig_spi(self, cmd, count)
 
     fb.Flash.spi = safe_spi
@@ -623,6 +630,7 @@ def main():
     parser.add_argument("--custom-firmware", type=Path)
     parser.add_argument("--no-wipe-nv", action="store_true", help="Do not clear 0x34000..0x41FFF and 0x6E000..0x77FFF")
     parser.add_argument("--allow-non-zbee", action="store_true", help="Allow flashing custom binaries without 'ZBee437' signature")
+    parser.add_argument("--allow-oepl", action="store_true", help="Allow downloading/flashing OEPL firmware when --custom-firmware is omitted")
     parser.add_argument("--flash-port")
     parser.add_argument("--uart-port")
     parser.add_argument("--bridge-serial")
@@ -632,7 +640,6 @@ def main():
     parser.add_argument("--seconds", type=int, default=60)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--cache", type=Path, default=Path("nebular-debug-cache"))
-    parser.add_argument("--no-questions", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -692,6 +699,10 @@ def main():
             device = devices[0]
             result["bridge_before"] = usb_status(device)
             tools = load_tools(args.cache)
+            require(
+                not args.apply or args.custom_firmware or args.firmware or args.allow_oepl,
+                "--apply requires --custom-firmware (or --allow-oepl)",
+            )
             firmware = get_firmware(
                 args.version,
                 args.firmware,
