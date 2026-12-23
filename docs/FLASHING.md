@@ -78,13 +78,11 @@ python3 tools/nebular_debug_437.py --apply --custom-firmware ZBee437.bin --secon
 
 If the tool stalls at `Activate (3000 ms)...`, briefly disconnect and reconnect `3V3` on the tag and re-run the command. A successful session logs `whole_flash_verified`, `protection_restored` (`0x2c` or `0x382c`), and `cpu_reset_verified`.
 
-The RP2040 bridge exposes two USB CDC interfaces (`if00` for SWS and `if02` for Tag UART). `tools/nebular_debug_437.py` requires both CDC ports to enumerate even when the tag `TX`/`RX` pads are not wired, and sends USB control transfers directly via `pyusb`. On Linux, run with `sudo` or add a `udev` rule (`ATTRS{idVendor}=="cafe", ATTRS{idProduct}=="4012", MODE="0666"`) so non-root users can open the bridge without `Access denied` errors.
-
-If you are re-flashing an existing `ZBee437` installation over wire and want to keep Zigbee network pairing and saved display state intact, append `--no-wipe-nv` to the command instead of wiping `0x34000..0x41FFF` and `0x6E000..0x77FFF`.
-
 ### Step 3: Standalone Verification
 
 Disconnect `SWS` and `NRST` from the tag after the script finishes. Because `PA7` is shared between `SWS` and the blue LED, leaving the programmer attached interferes with `PA7` and can trigger spurious blue flashes during reset. Power the tag with a fresh `3.0 V` battery or bench `3.3 V` supply. Within 1 second the green LED (`PD3`) pulses twice, and within ~28 seconds the two-pass refresh renders the `ZBee437 / Waiting...` boot splash showing the build version and `ID 8437`.
+
+For sealed tags: tapping an NFC phone immediately restarts Zigbee pairing (`bdb_networkSteerStart()`) on a factory-new tag (yellow pulse), and 5 NFC taps within 20 seconds reset Zigbee + panel NV back to factory-new.
 
 ## Runtime SWire Diagnostics (`tools/probe_437.py`)
 
