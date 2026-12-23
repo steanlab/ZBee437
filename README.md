@@ -3,7 +3,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/steanlab/ZBee437?style=flat-square)](https://github.com/steanlab/ZBee437/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Zigbee 3.0](https://img.shields.io/badge/Zigbee-3.0-red.svg?style=flat-square&logo=zigbee)](https://csa-iot.org/)
-[![Zigbee2MQTT](https://img.shields.io/badge/Zigbee2MQTT-converter-green.svg?style=flat-square)](z2m/zbee437.js)
+[![Zigbee2MQTT](https://img.shields.io/badge/Zigbee2MQTT-converter-green.svg?style=flat-square)](z2m/zbee437.mjs)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-blueprints-41BDF5.svg?style=flat-square&logo=home-assistant)](ha/)
 [![Tag](https://img.shields.io/badge/Tag-Nebular%20Pro%20437Q--N-orange.svg?style=flat-square)](#firmware-targets)
 [![Display](https://img.shields.io/badge/Display-4.37%22%20516x368%20BWRY-yellow.svg?style=flat-square)](#firmware-targets)
@@ -69,12 +69,12 @@ sudo python3 tools/nebular_debug_437.py --port /dev/ttyACM0 --flash ZBee437_<ver
 
 ### Zigbee2MQTT (Recommended)
 
-1. Copy [`z2m/zbee437.js`](z2m/zbee437.js) into your Zigbee2MQTT `external_converters/` directory.
+1. Copy [`z2m/zbee437.mjs`](z2m/zbee437.mjs) into your Zigbee2MQTT `external_converters/` directory.
 2. Enable the external converter and OTA feed in `configuration.yaml`:
 
 ```yaml
 external_converters:
-  - zbee437.js
+  - zbee437.mjs
 
 ota:
   zigbee_ota_override_index_location: https://steanlab.github.io/ZBee437/ota/index.json
@@ -99,7 +99,7 @@ ota:
 
 ### Home Assistant ZHA
 
-> **Status:** No ZHA quirk is currently included in this repository — use **Zigbee2MQTT** (`z2m/zbee437.js`) for full layout, LZ4 `custom_image`, and OTA support.
+> **Status:** No ZHA quirk is currently included in this repository — use **Zigbee2MQTT** (`z2m/zbee437.mjs`) for full layout, LZ4 `custom_image`, and OTA support.
 
 ### Home Assistant Blueprints
 
@@ -113,7 +113,7 @@ Ready-to-use Home Assistant automation blueprints (for example, weather dashboar
 | [Reliability & Flash Safety](RELIABILITY.md) | Upper-flash protection rules (`< 0x78000`) and `TLSR8258` reliability notes |
 | [Web Backup Tool](docs/flasher.html) | Browser-based WebSerial flash dumper ([hosted tool](https://steanlab.github.io/ZBee437/)) |
 | [RP2040 SWire Flasher](tools/nebular_debug_437.py) | CLI flasher & `512 KB / 1 MB` dumper with `>= 0x78000` protection |
-| [Z2M Converter](z2m/zbee437.js) | Zigbee2MQTT external converter (`classic`, `sensor`, `alert`, `qr`, `chart`, `dashboard`, `custom_image`, rotation, `nfc_tap`) |
+| [Z2M Converter](z2m/zbee437.mjs) | Zigbee2MQTT external converter (`classic`, `sensor`, `alert`, `qr`, `chart`, `dashboard`, `custom_image`, rotation, `nfc_tap`) |
 | [HA Blueprints](ha/) | Home Assistant automation blueprints |
 | [OTA Index](docs/ota/index.json) | Zigbee2MQTT OTA firmware index |
 

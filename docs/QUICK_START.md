@@ -6,8 +6,10 @@
 ---
 
 ### 1. Add the Converter to Zigbee2MQTT *(First-Time Setup)*
-1. Download `z2m/zbee437.mjs` from **`https://github.com/steanlab/ZBEE437`** *(add a QR code here)*.
-2. Place it in your `zigbee2mqtt/external_converters/` folder.
+*(Skip steps 1–3 if your Zigbee2MQTT already includes built-in ZBee437 support via `zigbee-herdsman-converters 26.145.0+` — and delete any old `zbee437.mjs` from `external_converters/`.)*
+
+1. Download `z2m/zbee437.mjs` from **`https://github.com/steanlab/ZBee437`**.
+2. Place it in your `zigbee2mqtt/external_converters/` folder (set `enable_external_js: true` in `configuration.yaml` on Zigbee2MQTT 2.11+).
 3. **Restart Zigbee2MQTT** before pairing, or the tag will show as unsupported.
 
 ### 2. Pair the Tag
@@ -22,9 +24,21 @@
 * **Layouts (`layout`):** `classic`, `sensor`, `alert`, `qr`, `chart`, `dashboard` (up to 4 `Label|Value` tiles), and `custom` (4-color image). Supports 32 inline icons (e.g. `[thermometer] 72°F`) and `0° / 90° / 180° / 270°` rotation.
 * **OTA Updates:** Wireless firmware updates are available directly through Zigbee2MQTT OTA.
 
+### 4. Unpairing / Moving to Another Network
+Before handing the tag to someone else or moving it to a different coordinator, **always unpair it first** (power-cycling or `NRST` reset alone does not erase existing pairing):
+1. In Zigbee2MQTT, click **Remove** on the device (**do NOT use Force remove**).
+2. Immediately **tap the tag with an NFC-enabled phone** to wake it up so it receives the Zigbee `Leave` command and returns to pairing mode.
+
+### 5. Troubleshooting: Hard Reboot (`NRST + GND`)
+In some cases, you may need to reboot the tag to establish a connection (since the `CF332544` battery is soldered). Rebooting does **not** unpair an already joined tag:
+1. Gently pull back the rubber gasket around the display near the LED at the top edge of the enclosure *(be careful not to pull or crease the display flex cable)*.
+2. Underneath the display edge, you will see the PCB secured with two screws; right next to the LED there are two pads labeled **`NRST`** and **`GND`** *(avoid touching high-voltage display pads such as `VGH` / `VGL` / `VCOM`)*.
+3. Short **`NRST`** and **`GND`** together with a metal wire/tweezers for **5 seconds**, then release.
+4. The tag will reboot, flash the **green LED**, and stay ready to pair for **[3 minutes / verify exact timeout in ZBee437-src]** (make sure **Permit join** is enabled in Zigbee2MQTT).
+
 ### Important Battery & Care Notes
 * Powered by a **non-rechargeable** `CF332544` `3.0 V` Li-CFx primary lithium battery. **DO NOT RECHARGE.**
 * To maximize battery life, avoid refreshing the screen more often than every **5–15 minutes** (use `notify_led` for frequent alerts). Below `2.55 V`, screen refreshes are safely skipped (`low_battery_skip`).
 
 **Docs, Converters & Home Assistant Blueprints:**  
-`https://github.com/steanlab/ZBEE437`
+`https://github.com/steanlab/ZBee437`
