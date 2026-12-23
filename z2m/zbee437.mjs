@@ -33,8 +33,8 @@ const STATUS_BY_VALUE = {
     2: 'low_battery_skip',
     3: 'busy_timeout',
     4: 'qr_error',
-    5: 'waveform_bad',
-    6: 'image_error',
+    5: 'img_error',
+    6: 'waveform_bad',
 };
 
 const ICON_BY_NAME = {
@@ -95,7 +95,7 @@ function lzCompress(src) {
     };
 
     while (pos + 4 <= len) {
-        const h = ((((src[pos] | (src[pos + 1] << 8) | (src[pos + 2] << 16) | (src[pos + 3] << 24)) * 2654435761) >>> 20) & 0xFFF);
+        const h = ((Math.imul(src[pos] | (src[pos + 1] << 8) | (src[pos + 2] << 16) | (src[pos + 3] << 24), 2654435761) >>> 20) & 0xFFF);
         const m = head[h];
         head[h] = pos;
         if (m >= 0 && (pos - m) >= 1 && (pos - m) <= 2048 &&
@@ -112,7 +112,7 @@ function lzCompress(src) {
             out.push(off & 0xFF, (off >> 8) & 0xFF);
             if (mlCode >= 15) pushLen(mlCode - 15);
             for (let i = pos + 1; i < pos + ml && i + 4 <= len; i++) {
-                const hi = ((((src[i] | (src[i + 1] << 8) | (src[i + 2] << 16) | (src[i + 3] << 24)) * 2654435761) >>> 20) & 0xFFF);
+                const hi = ((Math.imul(src[i] | (src[i + 1] << 8) | (src[i + 2] << 16) | (src[i + 3] << 24), 2654435761) >>> 20) & 0xFFF);
                 head[hi] = i;
             }
             pos += ml;
@@ -441,7 +441,7 @@ export default {
     description: 'Hanshow Nebular Pro 437Q-N 4.37" BWRY e-paper tag (Zigbee 3.0)',
     ota: true,
     extend: [
-        m.battery({percentage: true, voltage: true, voltageReporting: false}),
+        m.battery({percentage: true, voltage: true, percentageReporting: true, voltageReporting: true, voltageToPercentage: {min: 2200, max: 3100}}),
         m.identify(),
         m.commandsOnOff({commands: ['toggle'], bind: true}),
         m.deviceAddCustomCluster(PANEL_CLUSTER, {
