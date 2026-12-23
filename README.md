@@ -21,7 +21,8 @@ Part of the unified **ZBee** open-source Zigbee 3.0 firmware series for surplus 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **[ZBee154](https://github.com/steanlab/ZBee154)** | 1.54" / 1.60" | `200×200` (BWRY / BWR) | `TLSR8359` | Nebular 154Q-N / Plus / Pro, Nebular 154R-N, Stellar Pro-154R-N, Polaris 160SQ-NP | `0xFC00` v1 (5 layouts, 24 icons) |
 | **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" | `250×122` BWR / `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MFN@ | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
-| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR) | `TLSR825x` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW | `0xFC00` v1 (5 layouts, 24 icons `48×48`) |
+| **[ZBee350](https://github.com/steanlab/ZBee350)** | 3.50" | `480×232` (BWRY) | `TLSR8258` | Polaris Pro 350EQ-HN | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
+| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR) | `TLSR825x` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
 | **[ZBee437](https://github.com/steanlab/ZBee437)** *(this repo)* | 4.37" | `516×368` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4) |
 
 > **Hardware warning:** Flash memory layouts and SWire/UART unlock sequences differ between tag families. Always use the binary and flashing tool from the repository matching your exact hardware model.
@@ -46,8 +47,10 @@ Part of the unified **ZBee** open-source Zigbee 3.0 firmware series for surplus 
 
 ### Case 1: Tag Already Has ZBee437 Installed
 
-1. **Pair with Zigbee2MQTT:** Enable *Permit Join* in Zigbee2MQTT, then hold the back button (or short the button pads) for 3 seconds — the tag joins within ~10 seconds.
-2. **Configure Zigbee2MQTT & OTA:** Follow the [Home Assistant & Zigbee2MQTT Setup](#home-assistant--zigbee2mqtt-setup) section below.
+1. **Pair with Zigbee2MQTT:** Enable *Permit Join* in Zigbee2MQTT and power on the tag (or hold the back button / button pads for 3 seconds if present) — the green LED (`PD3`) flashes twice and the tag joins within ~10–30 seconds.
+2. **If the tag does not enter pairing mode (Hard Reboot):** Gently pull back the rubber display gasket near the LED at the top of the housing (avoid stressing the display flex cable or touching high-voltage pads), and short the **`NRST`** and **`GND`** pads next to the LED for **5 seconds** with a conductor. Release — the tag reboots, flashes green, and enters pairing mode for **[3 minutes — подставьте точный таймаут из `ZBee437-src`]**.
+3. **Verify:** Check that the tag appears as `ZBee437` (`steanlab`) in Zigbee2MQTT with battery voltage, percentage, and panel controls exposed.
+4. **Unpairing / Moving Networks:** Always **Remove** the tag in Zigbee2MQTT (**do NOT check Force remove**) and immediately tap it with an NFC phone to wake it so it receives the Zigbee `Leave` command before transferring it to another network.
 
 ### Case 2: Initial Wired Flash (Stock Hanshow Tag)
 
@@ -69,7 +72,9 @@ sudo python3 tools/nebular_debug_437.py --port /dev/ttyACM0 --flash ZBee437_<ver
 
 ### Zigbee2MQTT (Recommended)
 
-1. Copy [`z2m/zbee437.mjs`](z2m/zbee437.mjs) into your Zigbee2MQTT `external_converters/` directory.
+*(Skip step 1 and remove `zbee437.mjs` from `external_converters/` if your Zigbee2MQTT version already includes built-in `ZBee437` support via `zigbee-herdsman-converters 26.145.0+`.)*
+
+1. Copy [`z2m/zbee437.mjs`](z2m/zbee437.mjs) into your Zigbee2MQTT `external_converters/` directory (and set `enable_external_js: true` under `advanced:` on Zigbee2MQTT 2.11+).
 2. Enable the external converter and OTA feed in `configuration.yaml`:
 
 ```yaml
