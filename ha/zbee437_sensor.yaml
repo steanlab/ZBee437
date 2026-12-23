@@ -189,7 +189,8 @@ conditions:
           {% set old_v = trigger.from_state.state | float(none) if trigger.from_state is defined and trigger.from_state else none %}
           {% set new_v = trigger.to_state.state | float(none) if trigger.to_state is defined and trigger.to_state else none %}
           {% if old_v is not none and new_v is not none and (delta_thr | float(0)) > 0 %}
-            {{ time_ok and ((new_v - old_v) | abs >= (delta_thr | float)) }}
+            {% set jump_cd = this.attributes.last_triggered is none or (now() - this.attributes.last_triggered).total_seconds() >= 120 %}
+            {{ time_ok or (jump_cd and ((new_v - old_v) | abs >= (delta_thr | float))) }}
           {% else %}
             {{ time_ok }}
           {% endif %}
