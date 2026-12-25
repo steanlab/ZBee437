@@ -166,9 +166,17 @@ const decodeInlineIcon = (str) => {
     return str;
 };
 
-const normalizeText = (rawVal, maxChars) => {
+const normalizeText = (rawVal, maxBytes) => {
     if (rawVal === null || rawVal === undefined) return '';
-    return Array.from(String(rawVal)).slice(0, maxChars).join('');
+    let out = '';
+    let used = 0;
+    for (const ch of String(rawVal)) {
+        const b = Buffer.byteLength(ch, 'utf8');
+        if (used + b > maxBytes) break;
+        out += ch;
+        used += b;
+    }
+    return out;
 };
 
 const encodeChartPoints = (rawVal) => {
@@ -342,11 +350,18 @@ function zbee437Panel() {
                 }
                 if (!opts.data) throw new Error('custom_image missing data field');
 
-                const raw = Buffer.from(opts.data, 'base64');
+                const raw = Buffer.from(String(opts.data).trim(), 'base64');
                 let payload;
-                const format = opts.format ?? 2;
+                let format = opts.format ?? 2;
 
-                if (opts.compressed) {
+                if (raw.length > 7 && raw[0] === 0x5a && raw[1] === 0x42) {
+                    const hdrFmt = raw[2];
+                    if (hdrFmt !== 1 && hdrFmt !== 2) throw new Error('custom_image format must be 1 or 2');
+                    const expectedCrc = raw.readUInt32LE(3);
+                    payload = raw.subarray(7);
+                    if ((crc32(payload) >>> 0) !== expectedCrc) throw new Error('custom_image CRC32 mismatch');
+                    format = hdrFmt;
+                } else if (opts.compressed || (raw.length > 0 && raw.length <= IMG_MAX_BYTES)) {
                     if (format !== 1 && format !== 2) throw new Error('compressed custom_image format must be 1 or 2');
                     payload = raw;
                 } else {
