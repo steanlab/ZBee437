@@ -354,7 +354,7 @@ function zbee437Panel() {
                 let payload;
                 let format = opts.format ?? 2;
 
-                if (raw.length > 7 && raw[0] === 0x5a && raw[1] === 0x42) {
+                if (raw.length > 7 && raw[0] === 0x5a && raw[1] === 0x42 && (raw[2] === 1 || raw[2] === 2)) {
                     const hdrFmt = raw[2];
                     if (hdrFmt !== 1 && hdrFmt !== 2) throw new Error('custom_image format must be 1 or 2');
                     const expectedCrc = raw.readUInt32LE(3);
