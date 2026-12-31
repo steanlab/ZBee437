@@ -36,8 +36,9 @@
 | [`RELIABILITY.md`](RELIABILITY.md) | Why browser WebSerial writes fail on 437Q-N and why wired flashing uses `tools/nebular_debug_437.py` |
 | [`tools/nebular_debug_437.py`](tools/nebular_debug_437.py) | Primary Python CLI flasher (RP2040 bridge v1.6) with dual readback verification, NV wipe, `< 0x78000` write guard, and automatic rollback |
 | [`tools/probe_437.py`](tools/probe_437.py) | Read-only SWire runtime probe for CPU PC, SRAM (`0x840000`), GPIO, and clock diagnostics |
+| [`tools/zbs1_test.py`](tools/zbs1_test.py) | Generates or publishes compact `ZBS1` 1–4 sensor 24h sparkline `custom_image` payloads |
 | [`z2m/zbee437.mjs`](z2m/zbee437.mjs) | External Zigbee2MQTT converter for older Z2M builds (`26.146.0+` includes native built-in support with UI `custom_image`) |
-| [`ha/`](ha/) | Ready-to-use Home Assistant Blueprints (Dashboard, Sensor, Alert, NFC Tap) |
+| [`ha/`](ha/) | Ready-to-use Home Assistant Blueprints (24h Sparklines, Dashboard, Sensor, Alert, NFC Tap) |
 | [`docs/ota/index.json`](docs/ota/index.json) | Zigbee2MQTT OTA index (`IMAGE_TYPE = 0x8437`, `MANUFACTURER_CODE = 0x1141`) |
 
 ---
@@ -49,16 +50,16 @@ All ZBee firmwares share a unified Zigbee cluster (`0xFC00`), icon set, layouts,
 | Repository | Size | Resolution & Colors | SoC | Supported Tag Models | Protocol Engine |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **[ZBee154](https://github.com/steanlab/ZBee154)** | 1.54" / 1.60" | `200×200` (BWRY / BWR) | `TLSR8359` | Nebular 154Q-N / Plus / Pro, Nebular 154R-N, Stellar Pro-154R-N, Polaris 160SQ-NP | `0xFC00` v1 (5 layouts, 24 icons) |
-| **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" / 2.30" | `250×122` BWR/BWRY, `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MN@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
-| **[ZBee350](https://github.com/steanlab/ZBee350)** | 3.50" | `480×232` (BWRY) | `TLSR8258` / `TLSR8359` | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4, 32 icons) |
-| **[ZBee420](https://github.com/steanlab/ZBee420)** *(this repo)* | 4.20" | `400×300` (BWR / BWRY) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW, Polaris Pro 420 QN (`HSEL3_04_20M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4, 32 icons) |
-| **[ZBee437](https://github.com/steanlab/ZBee437)** *(this repo)* | 4.37" | `480×176` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N (`HSEL4Q_04_37M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 12 KiB LZ4, 32 icons) |
+| **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" / 2.30" | `250×122` BWR/BWRY, `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MN@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4 + `ZBS1`, 32 icons) |
+| **[ZBee350](https://github.com/steanlab/ZBee350)** | 3.50" | `480×232` (BWRY) | `TLSR8258` / `TLSR8359` | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4 + `ZBS1`, 32 icons) |
+| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR / BWRY) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW, Polaris Pro 420 QN (`HSEL3_04_20M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4 + `ZBS1`, 32 icons) |
+| **[ZBee437](https://github.com/steanlab/ZBee437)** *(this repo)* | 4.37" | `480×176` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N (`HSEL4Q_04_37M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 12 KiB LZ4 + `ZBS1`, 32 icons) |
 
 ---
 
 ## Key Capabilities
 
-* **7 Procedural & Custom Layouts (`0..6`):** `classic`, `sensor` (hero value + unit), `alert` (high-contrast banner), `qr` (on-tag QR generator up to 106 bytes), `chart` (up to 44 bars), `custom` (`12 KiB` flash slot with LZ4/XOR compressed `480×176` BWRY images), and `dashboard` (adaptive 1–4 `key|value` tiles).
+* **7 Procedural & Custom Layouts (`0..6`) + `ZBS1` Sparklines:** `classic`, `sensor` (hero value + unit), `alert` (high-contrast banner), `qr` (on-tag QR generator up to 106 bytes), `chart` (up to 44 bars), `custom` (`12 KiB` flash slot holding LZ4/XOR compressed `480×176` BWRY images or compact ~220–300 B `ZBS1` 1–4 sensor 24h sparkline scenes with auto-`custom` switching, all 4 rotations, `invert`, `accent`, and hash deduplication), and `dashboard` (adaptive 1–4 `key|value` tiles).
 * **Runtime Rotation (`0°`, `90°`, `180°`, `270°`):** Switches seamlessly between landscape (`480×176`) and portrait (`176×480`), persisted in NV.
 * **Multi-Language & Packed Fonts:** DejaVu-based `SM`/`MD` fonts supporting Latin, Polish, Lithuanian, German, French, and Cyrillic glyphs plus tightly bit-packed `LG`/`XL` hero fonts and 32 native `32×32` icons.
 * **NFC Tap Action (`FM11NT083V`):** Wakes the tag immediately; starts `bdb_networkSteerStart()` when factory-new, sends Zigbee `On/Off` `toggle` + `CheckIn` + `30 s` fast-poll when online, triggers `app_rejoinNow()` when disconnected, and performs a 5-tap (`20 s` window) factory reset without opening the case.
@@ -138,6 +139,7 @@ Import any blueprint from [`ha/`](ha/):
 
 | Blueprint | File | Trigger / Purpose |
 |---|---|---|
+| **24h Sensor Sparklines (`ZBS1`)** | [`ha/zbee437_sparklines.yaml`](ha/zbee437_sparklines.yaml) | 1–4 sensors with current/min/max & 24h sparklines via `recorder.get_statistics`, schedule & NFC `toggle` |
 | **Adaptive Dashboard** | [`ha/zbee437_dashboard.yaml`](ha/zbee437_dashboard.yaml) | 1–4 `key\|value` tiles with inline `[icon]` prefixes and e-paper throttling |
 | **Smart Sensor** | [`ha/zbee437_sensor.yaml`](ha/zbee437_sensor.yaml) | Hero temperature/humidity/CO2 readout, instant delta jump, red threshold alert |
 | **Alert & LED** | [`ha/zbee437_alert.yaml`](ha/zbee437_alert.yaml) | High-contrast alarm banner or zero-refresh RGB LED flash |
